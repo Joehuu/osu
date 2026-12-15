@@ -9,9 +9,11 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Graphics.UserInterface;
 using osuTK;
 using osuTK.Input;
 
@@ -315,23 +317,23 @@ namespace osu.Game.Screens.Edit.Compose.Components
 
             if (canRotate.Value)
             {
-                rotateCounterClockwiseButton = addButton(FontAwesome.Solid.Undo, "Rotate 90 degrees counter-clockwise (Ctrl-<)", () => rotationHandler?.Rotate(-90));
-                rotateClockwiseButton = addButton(FontAwesome.Solid.Redo, "Rotate 90 degrees clockwise (Ctrl->)", () => rotationHandler?.Rotate(90));
+                rotateCounterClockwiseButton = addButton(FontAwesome.Solid.Undo, "Rotate 90 degrees counter-clockwise", new Hotkey(new KeyCombination(InputKey.Control, InputKey.Comma)), () => rotationHandler?.Rotate(-90));
+                rotateClockwiseButton = addButton(FontAwesome.Solid.Redo, "Rotate 90 degrees clockwise", new Hotkey(new KeyCombination(InputKey.Control, InputKey.Period)), () => rotationHandler?.Rotate(90));
             }
 
             if (CanFlipX)
-                addButton(FontAwesome.Solid.ArrowsAltH, "Flip horizontally", () => OnFlip?.Invoke(Direction.Horizontal, false));
+                addButton(FontAwesome.Solid.ArrowsAltH, "Flip horizontally", null, () => OnFlip?.Invoke(Direction.Horizontal, false));
 
             if (CanFlipY)
-                addButton(FontAwesome.Solid.ArrowsAltV, "Flip vertically", () => OnFlip?.Invoke(Direction.Vertical, false));
+                addButton(FontAwesome.Solid.ArrowsAltV, "Flip vertically", null, () => OnFlip?.Invoke(Direction.Vertical, false));
 
             if (CanReverse)
-                reverseButton = addButton(FontAwesome.Solid.Backward, "Reverse pattern (Ctrl-G)", () => OnReverse?.Invoke());
+                reverseButton = addButton(FontAwesome.Solid.Backward, "Reverse pattern", new Hotkey(new KeyCombination(InputKey.Control, InputKey.G)), () => OnReverse?.Invoke());
         }
 
-        private SelectionBoxButton addButton(IconUsage icon, string tooltip, Action action)
+        private SelectionBoxButton addButton(IconUsage icon, string tooltip, Hotkey? hotkey, Action action)
         {
-            var button = new SelectionBoxButton(icon, tooltip)
+            var button = new SelectionBoxButton(icon, tooltip, hotkey)
             {
                 Action = action
             };

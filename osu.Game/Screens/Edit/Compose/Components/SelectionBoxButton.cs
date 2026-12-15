@@ -7,13 +7,13 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Input.Events;
-using osu.Framework.Localisation;
+using osu.Game.Graphics.UserInterface;
 using osuTK;
 using osuTK.Graphics;
 
 namespace osu.Game.Screens.Edit.Compose.Components
 {
-    public sealed partial class SelectionBoxButton : SelectionBoxControl, IHasTooltip
+    public sealed partial class SelectionBoxButton : SelectionBoxControl, IHasCustomTooltip<HotkeyTooltipData>
     {
         private SpriteIcon icon = null!;
 
@@ -25,11 +25,15 @@ namespace osu.Game.Screens.Edit.Compose.Components
 
         public event Action? HoverLost;
 
-        public SelectionBoxButton(IconUsage iconUsage, string tooltip)
+        public SelectionBoxButton(IconUsage iconUsage, string tooltip, Hotkey? hotkey)
         {
             this.iconUsage = iconUsage;
 
-            TooltipText = tooltip;
+            TooltipContent = new HotkeyTooltipData
+            {
+                Description = tooltip,
+                Hotkey = hotkey
+            };
 
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
@@ -71,8 +75,6 @@ namespace osu.Game.Screens.Edit.Compose.Components
             HoverLost?.Invoke();
         }
 
-        public LocalisableString TooltipText { get; }
-
         public void TriggerAction()
         {
             Circle.FlashColour(Colours.GrayF, 300);
@@ -81,5 +83,9 @@ namespace osu.Game.Screens.Edit.Compose.Components
             Action?.Invoke();
             TriggerOperationEnded();
         }
+
+        public ITooltip<HotkeyTooltipData> GetCustomTooltip() => new HotkeyTooltip();
+
+        public HotkeyTooltipData TooltipContent { get; }
     }
 }

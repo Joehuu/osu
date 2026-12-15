@@ -5,10 +5,13 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Input.Bindings;
 using osu.Game.Localisation;
 using osu.Game.Screens.Edit.Timing;
 using osuTK;
@@ -89,6 +92,7 @@ namespace osu.Game.Screens.Play.PlayerSettings
                                     Icon = FontAwesome.Solid.StepBackward,
                                     Action = () => replayPlayer.StepFrame(-1),
                                     TooltipText = PlayerSettingsOverlayStrings.StepBackward,
+                                    Hotkey = new Hotkey(GlobalAction.StepReplayBackward)
                                 },
                                 pausePlay = new IconButton
                                 {
@@ -111,6 +115,7 @@ namespace osu.Game.Screens.Play.PlayerSettings
                                     Icon = FontAwesome.Solid.StepForward,
                                     Action = () => replayPlayer.StepFrame(1),
                                     TooltipText = PlayerSettingsOverlayStrings.StepForward,
+                                    Hotkey = new Hotkey(GlobalAction.StepReplayForward)
                                 },
                                 new SeekButton
                                 {
@@ -176,12 +181,24 @@ namespace osu.Game.Screens.Play.PlayerSettings
             }, true);
         }
 
-        private partial class SeekButton : IconButton
+        private partial class SeekButton : IconButton, IHasCustomTooltip<HotkeyTooltipData>
         {
             public SeekButton()
             {
                 AddInternal(new RepeatingButtonBehaviour(this));
             }
+
+            public ITooltip<HotkeyTooltipData> GetCustomTooltip() => new HotkeyTooltip();
+
+            public HotkeyTooltipData TooltipContent => new HotkeyTooltipData
+            {
+                Description = TooltipText,
+                Hotkey = Hotkey,
+            };
+
+            public Hotkey? Hotkey { get; set; }
+
+            public new required LocalisableString TooltipText { get; set; }
         }
     }
 }
