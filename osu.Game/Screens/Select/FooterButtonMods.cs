@@ -294,7 +294,7 @@ namespace osu.Game.Screens.Select
                 }
             }
 
-            private OsuSpriteText text = null!;
+            private MarqueeContainer text = null!;
 
             [Resolved]
             private OverlayColourProvider colourProvider { get; set; } = null!;
@@ -313,13 +313,14 @@ namespace osu.Game.Screens.Select
                         Alpha = 0.8f,
                         RelativeSizeAxes = Axes.Both,
                     },
-                    text = new OsuSpriteText
+                    text = new MarqueeContainer
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
-                        Font = OsuFont.Torus.With(size: 14f, weight: FontWeight.Bold),
+                        NonOverflowingContentAnchor = Anchor.Centre,
                         Shear = -OsuGame.SHEAR,
-                    }
+                        Padding = new MarginPadding { Horizontal = 5 },
+                    },
                 };
 
                 Mods.BindValueChanged(_ => updateText(), true);
@@ -334,10 +335,19 @@ namespace osu.Game.Screens.Select
 
             private void updateText()
             {
+                LocalisableString t;
                 if (CustomText != null)
-                    text.Text = CustomText.Value;
+                    t = CustomText.Value;
                 else
-                    text.Text = ModSelectOverlayStrings.Mods(Mods.Value.Count).ToUpper();
+                    t = ModSelectOverlayStrings.Mods(Mods.Value.Count).ToUpper();
+
+                text.CreateContent = () => new OsuSpriteText
+                {
+                    Anchor = Anchor.Centre,
+                    Origin = Anchor.Centre,
+                    Font = OsuFont.Torus.With(size: 14f, weight: FontWeight.Bold),
+                    Text = t,
+                };
             }
 
             public partial class ModOverflowTooltip : VisibilityContainer, ITooltip<IReadOnlyList<Mod>>
