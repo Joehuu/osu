@@ -239,7 +239,19 @@ namespace osu.Game.Overlays.Mods
                 ActiveMods.Value = ComputeActiveMods();
             }, true);
 
-            customisationPanel.ExpandedState.BindValueChanged(_ => updateCustomisationVisualState(), true);
+            customisationPanel.ExpandedState.BindValueChanged(s =>
+            {
+                updateCustomisationVisualState();
+
+                if (s.NewValue == ModCustomisationPanel.ModCustomisationPanelState.Collapsed)
+                {
+                    foreach (var modState in AllAvailableMods)
+                    {
+                        if (modState.Mod.RequiresConfiguration && modState.Mod.UsesDefaultConfiguration)
+                            modState.Active.Value = false;
+                    }
+                }
+            }, true);
 
             SearchTextBox.Current.BindValueChanged(query =>
             {

@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Localisation;
@@ -30,6 +31,8 @@ namespace osu.Game.Rulesets.Mods
         public override bool ValidForFreestyleAsRequiredMod => true;
 
         public override Type[] IncompatibleMods => new[] { typeof(ModEasy), typeof(ModHardRock) };
+
+        public override bool UsesDefaultConfiguration => SettingsBindables.All(s => s.IsDefault || s == ExtendedLimits);
 
         protected const int FIRST_SETTING_ORDER = 1;
 
