@@ -76,7 +76,7 @@ namespace osu.Game.Graphics.UserInterface
                                 Origin = Anchor.Centre,
                                 Anchor = Anchor.Centre,
                                 Size = new Vector2(16),
-                                Shear = -Shear
+                                Shear = -OsuGame.SHEAR
                             }
                         }
                     },

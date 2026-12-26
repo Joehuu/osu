@@ -5,6 +5,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Localisation;
 using osu.Game.Graphics.Sprites;
+using osuTK;
 
 namespace osu.Game.Graphics.UserInterface
 {
@@ -32,13 +33,14 @@ namespace osu.Game.Graphics.UserInterface
             [BackgroundDependencyLoader]
             private void load(OsuColour colours)
             {
-                TextContainer.Add(StatusText = new OsuSpriteText
+                Add(StatusText = new OsuSpriteText
                 {
-                    Anchor = Anchor.BottomLeft,
-                    Origin = Anchor.TopLeft,
+                    Anchor = Anchor.CentreLeft,
+                    Origin = Anchor.CentreLeft,
                     Font = OsuFont.Torus.With(size: filter_text_size, weight: FontWeight.SemiBold),
-                    Margin = new MarginPadding { Top = 2, Left = -1 },
-                    Colour = colours.Yellow
+                    // Margin = new MarginPadding { Top = 2, Left = -1 },
+                    Colour = colours.Yellow,
+                    Shear = -OsuGame.SHEAR
                 });
             }
 
@@ -48,6 +50,7 @@ namespace osu.Game.Graphics.UserInterface
 
                 TextContainer.Height *= (DrawHeight - filter_text_size) / DrawHeight;
                 TextContainer.Margin = new MarginPadding { Bottom = filter_text_size };
+                StatusText.Position = new Vector2(LeftRightPadding, filter_text_size);
             }
         }
     }
