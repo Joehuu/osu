@@ -4,21 +4,27 @@
 using System;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Graphics.Sprites;
 using osu.Framework.Layout;
 using osu.Framework.Localisation;
 using osu.Framework.Utils;
+using osu.Game.Beatmaps;
 using osu.Game.Graphics;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Overlays;
 using osu.Game.Resources.Localisation.Web;
+using osu.Game.Rulesets;
 using osu.Game.Utils;
+using osuTK;
 using osuTK.Graphics;
 
 namespace osu.Game.Screens.Select
@@ -30,10 +36,18 @@ namespace osu.Game.Screens.Select
             private Container borderContainer = null!;
 
             private readonly LayoutValue drawSizeLayout = new LayoutValue(Invalidation.DrawSize);
+            private RecommendedStarsDisplay recommendedStarsDisplay;
+            private Box recommendedStarsLine;
 
             private static readonly (float, Color4)[] spectrum = OsuColour.STAR_DIFFICULTY_SPECTRUM
                                                                           .Skip(1)
                                                                           .Prepend((0.0f, OsuColour.STAR_DIFFICULTY_SPECTRUM.ElementAt(1).Item2)).ToArray();
+
+            [Resolved]
+            private DifficultyRecommender? difficultyRecommender { get; set; }
+
+            [Resolved]
+            private IBindable<RulesetInfo> ruleset { get; set; } = null!;
 
             public DifficultyRangeSlider()
                 : base(BeatmapsetsStrings.ShowStatsStars)
@@ -85,8 +99,37 @@ namespace osu.Game.Screens.Select
                                 RelativeSizeAxes = Axes.Both,
                             }
                         },
+                    },
+                    recommendedStarsDisplay = new RecommendedStarsDisplay
+                    {
+                        Depth = -2,
+                    },
+                    recommendedStarsLine = new Box
+                    {
+                        Depth = -2,
+                        RelativeSizeAxes = Axes.Y,
+                        Width = 1,
+                        Height = 1,
+                        Shear = OsuGame.SHEAR,
+                        EdgeSmoothness = new Vector2(1f, 0),
                     }
                 });
+            }
+
+            private partial class RecommendedStarsDisplay : CompositeDrawable, IHasTooltip
+            {
+                public RecommendedStarsDisplay()
+                {
+                    AutoSizeAxes = Axes.Both;
+                    InternalChild = new SpriteIcon
+                    {
+                        Size = new Vector2(8),
+                        Icon = FontAwesome.Solid.Star,
+                        Shadow = true,
+                    };
+                }
+
+                public LocalisableString TooltipText { get; set; }
             }
 
             protected override void LoadComplete()
@@ -95,6 +138,22 @@ namespace osu.Game.Screens.Select
 
                 LowerBoundSlider.Current.ValueChanged += _ => updateBorderDisplay(false);
                 UpperBoundSlider.Current.ValueChanged += _ => updateBorderDisplay(false);
+
+                ruleset.BindValueChanged(r =>
+                {
+                    double? starRating = difficultyRecommender?.GetRecommendedStarRatingFor(r.NewValue);
+
+                    if (starRating != null)
+                    {
+                        recommendedStarsDisplay.Alpha = 1;
+                        float relativeX = (float)(starRating / 10.1 * SliderContainer.DrawWidth);
+                        recommendedStarsDisplay.MoveToX(relativeX, 200, Easing.OutQuint);
+                        recommendedStarsLine.MoveToX(relativeX, 200, Easing.OutQuint);
+                        recommendedStarsDisplay.TooltipText = LocalisableString.Interpolate($"{BeatmapsStrings.GeneralRecommended} ({starRating.Value.FormatStarRating()})");
+                    }
+                    else
+                        recommendedStarsDisplay.Alpha = 0;
+                }, true);
             }
 
             protected override void UpdateAfterChildren()
