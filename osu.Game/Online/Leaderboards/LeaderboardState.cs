@@ -15,6 +15,7 @@ namespace osu.Game.Online.Leaderboards
         NoneSelected = LeaderboardFailState.NoneSelected,
         NotLoggedIn = LeaderboardFailState.NotLoggedIn,
         NotSupporter = LeaderboardFailState.NotSupporter,
+        NotSupporterSelectedMods = LeaderboardFailState.NotSupporterSelectedMods,
         NoTeam = LeaderboardFailState.NoTeam,
     }
 }

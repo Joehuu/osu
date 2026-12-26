@@ -547,6 +547,9 @@ namespace osu.Game.Screens.Select
                 case LeaderboardState.NotSupporter:
                     return new MessagePlaceholder(LeaderboardStrings.PleaseInvestInAnOsuSupporterTagToViewThisLeaderboard);
 
+                case LeaderboardState.NotSupporterSelectedMods:
+                    return new MessagePlaceholder(LeaderboardStrings.NotSupporterSelectedMods);
+
                 case LeaderboardState.NoTeam:
                     return new MessagePlaceholder(LeaderboardStrings.NoTeam);
 

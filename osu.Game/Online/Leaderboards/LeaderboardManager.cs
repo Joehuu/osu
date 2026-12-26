@@ -107,7 +107,9 @@ namespace osu.Game.Online.Leaderboards
 
                     if ((newCriteria.Scope.RequiresSupporter(newCriteria.ExactMods != null)) && !api.LocalUser.Value.IsSupporter)
                     {
-                        scores.Value = LeaderboardScores.Failure(LeaderboardFailState.NotSupporter);
+                        scores.Value = !newCriteria.Scope.RequiresSupporter()
+                            ? LeaderboardScores.Failure(LeaderboardFailState.NotSupporterSelectedMods)
+                            : LeaderboardScores.Failure(LeaderboardFailState.NotSupporter);
                         return;
                     }
 
@@ -281,6 +283,7 @@ namespace osu.Game.Online.Leaderboards
         NoneSelected = -4,
         NotLoggedIn = -5,
         NotSupporter = -6,
-        NoTeam = -7
+        NoTeam = -7,
+        NotSupporterSelectedMods = -8
     }
 }

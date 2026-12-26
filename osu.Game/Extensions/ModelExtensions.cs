@@ -197,5 +197,7 @@ namespace osu.Game.Extensions
 
             return filterMods;
         }
+
+        public static bool RequiresSupporter(this BeatmapLeaderboardScope scope) => RequiresSupporter(scope, false);
     }
 }
