@@ -8,6 +8,8 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
+using osu.Framework.Graphics.UserInterface;
 using osu.Game.Extensions;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.UserInterface;
@@ -18,7 +20,7 @@ using CommonStrings = osu.Game.Localisation.CommonStrings;
 
 namespace osu.Game.Beatmaps.Drawables
 {
-    public partial class BeatmapDownloadButton : CompositeDrawable
+    public partial class BeatmapDownloadButton : CompositeDrawable, IHasContextMenu
     {
         protected bool DownloadEnabled => button.Enabled.Value;
 
@@ -35,6 +37,9 @@ namespace osu.Game.Beatmaps.Drawables
         protected readonly Bindable<DownloadState> State = new Bindable<DownloadState>();
 
         private readonly IBeatmapSetInfo beatmapSet;
+
+        [Resolved]
+        private BeatmapModelDownloader downloader { get; set; }
 
         public BeatmapDownloadButton(IBeatmapSetInfo beatmapSet)
         {
@@ -66,7 +71,7 @@ namespace osu.Game.Beatmaps.Drawables
         }
 
         [BackgroundDependencyLoader(true)]
-        private void load(OsuGame game, BeatmapModelDownloader downloader)
+        private void load(OsuGame game)
         {
             button.Action = () =>
             {
@@ -117,5 +122,11 @@ namespace osu.Game.Beatmaps.Drawables
             base.LoadComplete();
             FinishTransforms(true);
         }
+
+        public MenuItem[] ContextMenuItems => new MenuItem[]
+        {
+            new OsuMenuItem(CommonStrings.GoToBeatmap, MenuItemType.Highlighted),
+            new OsuMenuItem("Redownload", MenuItemType.Standard, () => downloader.Download(beatmapSet))
+        };
     }
 }

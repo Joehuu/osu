@@ -50,7 +50,7 @@ namespace osu.Game.Online
                     Schedule(() =>
                     {
                         UpdateState(DownloadState.LocallyAvailable);
-                        attachDownload(null);
+                        attachDownload(Downloader.GetExistingDownload(beatmapSetInfo));
                     });
                 }
                 else

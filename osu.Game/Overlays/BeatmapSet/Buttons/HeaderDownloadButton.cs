@@ -144,7 +144,7 @@ namespace osu.Game.Overlays.BeatmapSet.Buttons
                         break;
 
                     case DownloadState.LocallyAvailable:
-                        this.FadeOut(200);
+                        // this.FadeOut(200);
                         break;
 
                     case DownloadState.NotDownloaded:
